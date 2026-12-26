@@ -72,7 +72,7 @@ const bil = (x, z, k) => { x = x / 4 - .5; z = z / 4 - .5; const a = Math.floor(
 const E = .015, yum = (a, b, x) => { const t = kis((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 class Cicek {
   constructor(h, tur, sahne) {
-    this.h = h; this.tur = tur; this.G = [...new Set(h.l.map(o => o.geometry))]; const g0 = this.G[0], g = this.g = new THREE.InstancedBufferGeometry(); g.index = g0.index; for (const k in g0.attributes) if (k !== 'iO') g.setAttribute(k, g0.attributes[k]);
+    this.h = h; this.tur = tur; this.G = h.G; const g0 = this.G[0], g = this.g = new THREE.InstancedBufferGeometry(); g.index = g0.index; for (const k in g0.attributes) if (k !== 'iO') g.setAttribute(k, g0.attributes[k]);
     this.max = h.l.length * g0.instanceCount; this.a = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); this.a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iO', this.a); g.instanceCount = 0; this.sik = new Map(); this.uDis = tur < 0 ? 215 : 42; this.boy = tur < 0 ? 1.3 : 1;
     const o = this.o = new THREE.Mesh(g, h.l[0].material); o.frustumCulled = false; o.renderOrder = 4; o.matrixAutoUpdate = false; sahne.add(o); for (const q of h.l) sahne.remove(q);
   }
