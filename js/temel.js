@@ -39,7 +39,7 @@ vec2 ruzgar(vec2 p, float r){ vec2 d = uRuz.xy; float t = uT*uRuz.w; vec2 q = ve
 // (uHy: yalniz etkisi olan heykeller, yakindan uzaga; HSAY kadari hesaplanir)
 float canli(vec2 p){ float s = 0.; for(int i=0;i<HSAY;i++){ float d = length(sar2(p-uHy[i].xy)); s = max(s, smoothstep(50., 20., d)*smoothstep(uHy[i].z-7., uHy[i].z+7., d)); } float d = length(sar2(p-uKale.xy)); s = max(s, smoothstep(170., 95., d)*smoothstep(uKale.z-16., uKale.z+16., d)); return 1.-s; }
 float halka(vec2 p){ float s = 0.; for(int i=0;i<HSAY;i++) if(uHy[i].w > 0.){ float d = length(sar2(p-uHy[i].xy)); s += exp(-pow((d-uHy[i].z)/3.2, 2.))*uHy[i].w; } return uKale.w <= 0. ? s : s+exp(-pow((length(sar2(p-uKale.xy))-uKale.z)/7., 2.))*uKale.w; }
-vec3 solgun(vec3 c, float k){ float l = dot(c, vec3(.30, .55, .15)); return mix(vec3(l*1.12+.018)*vec3(1.02, .97, 1.22), c, k); }
+vec3 solgun(vec3 c, float k){ float l = dot(c, vec3(.30, .55, .15)); return mix(vec3(l*1.12+.018)*vec3(1.05, 1.02, .93), c, k); }
 float bulutG(vec2 p){ return 1.-.50*smoothstep(.50, .72, vn(p*.0052+uT*vec2(.010, .006))*.68+vn(p*.017+uT*.014)*.32); }
 float golge(vec3 w){ vec4 c = uGM*vec4(w, 1.); vec3 p = c.xyz/c.w*.5+.5; float e = max(abs(p.x-.5), abs(p.y-.5)); if(e > .49 || p.z > 1.) return 1.; float s = 0.; p.z -= .0011; for(int i=0;i<5;i++){ vec2 o = i == 0 ? vec2(0) : vec2(cos(float(i)*1.571+.6), sin(float(i)*1.571+.6))*1.15; s += texture(tG, vec3(p.xy+o/2048., p.z)); } return mix(s*.2, 1., smoothstep(.40, .49, e)); }
 float golge1(vec3 w){ vec4 c = uGM*vec4(w, 1.); vec3 p = c.xyz*.5+.5; float e = max(abs(p.x-.5), abs(p.y-.5)); if(e > .49 || p.z > 1.) return 1.; return mix(texture(tG, vec3(p.xy, p.z-.0011)), 1., smoothstep(.40, .49, e)); }
