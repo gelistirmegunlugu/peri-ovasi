@@ -1,5 +1,5 @@
 // Peri Ovasi: ana dongu, girdi, menu, kayit
-import { THREE, U, D, GUN, Son, yukle, golgeCiz, yer, harita, sar, kis, kar, yakl, yum } from './temel.js';
+import { THREE, U, D, PRN, GUN, Son, yukle, golgeCiz, yer, harita, sar, kis, kar, yakl, yum } from './temel.js';
 import { Dunya } from './dunya.js';
 import { Prenses } from './prenses.js';
 import { Ucus, Kamera } from './ucus.js';
@@ -8,17 +8,19 @@ import { Heykeller, Kuslar, Yol, Sato, BEKCI } from './heykel.js';
 import { Ses } from './ses.js';
 import { CicekIzi } from './iz.js';
 const $ = i => document.getElementById(i), KAYIT = 'peri-ovasi-1', test = location.hash === '#test';
-const mobil = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('dokun', mobil);
-let kayit = { uy: [], sato: false, ses: 1, kal: 'oto', fps: '120', sayac: false, ters: false, ucus: 0 }; try { const e = JSON.parse(localStorage.getItem(KAYIT) || '{}'); for (const k in kayit) if (k in e) kayit[k] = e[k]; } catch { }
+const mobil = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('dokun', mobil); const dikey = matchMedia('(pointer: coarse) and (orientation: portrait)');
+let kayit = { uy: [], sato: false, ses: 1, kal: 'oto', fps: '120', sayac: false, ters: false, ucus: 0, mob: 0 }; try { const e = JSON.parse(localStorage.getItem(KAYIT) || '{}'); for (const k in kayit) if (k in e) kayit[k] = e[k]; } catch { }
 const FPS = { 60: 1000 / 60, 120: 1000 / 120, sinirsiz: 0 }; if (!(kayit.fps in FPS)) kayit.fps = '120';
+// telefonda hedef 60: 120 tutmayinca cozunurluk dusuyordu. Bir kez ayarlanir, oyuncu isterse yukseltir
+if (mobil && !kayit.mob) { kayit.mob = 1; if (kayit.fps === '120') kayit.fps = '60'; }
 // ekranin gercek yenileme araligi: yuklenirken olculur, sonra dongu daha iyisini gorurse duzeltir
 const ekran = { ms: 1000 / 60, l: [], son: 0, olc(t) { const m = t - this.son; this.son = t; if (m < 3 || m > 60) return; this.l.push(m); if (this.l.length < 18) return; const o = this.l.sort((a, b) => a - b)[9]; this.l = []; if (o < this.ms) this.ms = o; } }; let yuklu = false; requestAnimationFrame(function s(t) { if (yuklu) return; ekran.olc(t); requestAnimationFrame(s); });
 const yaz = () => { try { localStorage.setItem(KAYIT, JSON.stringify(kayit)); } catch { } };
 const hata = m => { $('hata').textContent = m; $('yukle').classList.add('hatali'); };
 const DUZ = { dusuk: { px: 1.0e6, cim: .42, tel: false, ornek: 0 }, orta: { px: 2.1e6, cim: .72, tel: true, ornek: 4 }, oto: { px: 2.9e6, cim: 1, tel: true, ornek: 4 }, yuksek: { px: 4.2e6, cim: 1, tel: true, ornek: 4 } };
 async function ana() {
-  const kan = $('c'); let r; try { r = new THREE.WebGLRenderer({ canvas: kan, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: test }); } catch { return hata('Bu tarayıcı oyunu açamadı. Güncel Chrome, Edge, Firefox ya da Safari ile dene.'); }
-  r.autoClear = false; r.setClearColor(0x9cc4ee, 1); if (test) r.debug.onShaderError = (gl, p, a, b) => { window.HATA = (window.HATA || '') + gl.getShaderInfoLog(a) + gl.getShaderInfoLog(b); };
+  const kan = $('c'); let r; try { r = new THREE.WebGLRenderer({ canvas: kan, antialias: false, powerPreference: 'high-performance', depth: !mobil, preserveDrawingBuffer: test }); } catch { return hata('Bu tarayıcı oyunu açamadı. Güncel Chrome, Edge, Firefox ya da Safari ile dene.'); }
+  r.autoClear = false; r.debug.checkShaderErrors = test || !mobil; r.setClearColor(0x9cc4ee, 1); if (test) r.debug.onShaderError = (gl, p, a, b) => { window.HATA = (window.HATA || '') + gl.getShaderInfoLog(a) + gl.getShaderInfoLog(b); };
   try { await yukle(o => { $('bar').style.transform = `scaleX(${o})`; }, mobil); } catch (e) { console.error(e); return hata('Oyun dosyaları yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); }
   await new Promise(q => setTimeout(q, 30)); yuklu = true;
   const sahne = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1, .12, 4000), son = new Son(r), parca = new Parca(sahne), dunya = new Dunya(sahne, { cim: mobil ? .42 : 1, uzak: mobil ? .7 : 1 }), pr = new Prenses(sahne), u = new Ucus(), kam = new Kamera(k), hey = new Heykeller(sahne, parca), kus = new Kuslar(sahne), yol = new Yol(sahne, parca), sato = new Sato(sahne, parca), ses = new Ses(), cicIz = new CicekIzi(sahne), izler = [new Serit(sahne, [1, .93, .97]), new Serit(sahne, [1, .93, .97])];
@@ -27,6 +29,7 @@ async function ana() {
   let olcek = 1, W = 1, H = 1, dar = false; const duz = () => kayit.kal === 'oto' ? (mobil ? DUZ.dusuk : DUZ.oto) : DUZ[kayit.kal];
   const boy = () => { W = innerWidth; H = innerHeight; dar = W / H < .85; const z = duz(), d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(z.px / (W * H))) * olcek; r.setPixelRatio(d); r.setSize(W, H, false); const a = Math.round(W * d), b = Math.round(H * d); if (son.ana.samples !== z.ornek) { son.ana.dispose(); son.ana.samples = z.ornek; } son.boy(a, b); k.aspect = W / H; k.updateProjectionMatrix(); };
   let cimK = 1; const kalite = () => { cimK = duz().cim; dunya.yogunluk(cimK); pr.kalite(duz().tel, duz().ornek); boy(); }; kalite(); addEventListener('resize', boy);
+  let mob = null; if (mobil) try { mob = new (await import('./mobil.js')).Mobil({ r, son, sahne, dunya, pr, hey, prn: PRN.j }); } catch (e) { console.error(e); }
   // ---------- durum ----------
   let hal = 'kapak', gec = 0, T = 20, isikT = 0, yavasT = 0, beyaz = 0, combo = 0, yapT = 0, finalT = -1, ipT = 0, ipY = null, suT = 0, suY = 0, agY = 0, once = 'kapak', ekranT = 0;
   const say = { kalk: 0 }; const hedefle = ilk => { const e = hey.yakin(u.pos); if (e) { const h = e[0]; const d = Math.hypot(sar(h.x - u.pos.x), sar(h.z - u.pos.z)); yol.kur(u.pos, ilk ? { x: Math.sin(u.yaw), z: Math.cos(u.yaw) } : u.f, h.x, h.z, h.y); } else if (!kayit.sato) yol.kur(u.pos, u.f, D.kale[0], D.kale[1], sato.taban + 24); else yol.l = []; };
@@ -75,6 +78,8 @@ async function ana() {
   $('sifirla').onclick = () => { const b = $('sifirla'); if (!b.dataset.emin) { b.dataset.emin = 1; b.textContent = 'Emin misin? Bekçiler yine uyur'; setTimeout(() => { delete b.dataset.emin; b.textContent = 'Baştan başla'; }, 3500); return; } delete b.dataset.emin; b.textContent = 'Baştan başla'; kayit.uy = []; kayit.sato = false; kayit.ucus = 0; yaz(); hey.uyut(); sato.uyut(); dunya.kusak.value = .42; finalT = -1; u.basla(D.bas[0], D.bas[1]); suru(); tazele(); dunya.kaydir(); gec = 0; hal = 'kapak'; ses.dur(false); goster('kapak'); hedefle(true); };
   $('sEfk').value = kayit.ses * 100; $('sEfk').oninput = e => { kayit.ses = e.target.value / 100; ses.ayar(kayit.ses); yaz(); }; $('sEfk').onchange = () => { if (ses.ac?.state === 'running') ses.tik(); }; $('sKal').value = kayit.kal; $('sKal').onchange = e => { kayit.kal = e.target.value; yaz(); otoSifir(); kalite(); }; $('sFps').value = kayit.fps; $('sFps').onchange = e => { kayit.fps = e.target.value; yaz(); otoSifir(); kalite(); }; $('sSayac').checked = kayit.sayac; $('sSayac').onchange = e => { kayit.sayac = e.target.checked; $('fps').hidden = !kayit.sayac; yaz(); }; $('fps').hidden = !kayit.sayac; $('sTers').checked = kayit.ters; $('sTers').onchange = e => { kayit.ters = e.target.checked; yaz(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hal === 'ucus' && !elle) dur(); else ses.dur(true); } else { son0 = performance.now(); if (hal === 'kapak') ses.dur(false); } });
+  // telefon dik tutulunca oyun bekler, yan cevrilince kaldigi yerden surer
+  let donuk = false; const cevir = () => { if (dikey.matches) { if (hal === 'ucus' && !elle) { donuk = true; dur(); } else ses.dur(true); } else { son0 = performance.now(); if (donuk && hal === 'dur') devam(); else if (hal === 'kapak') ses.dur(false); donuk = false; } }; dikey.addEventListener('change', cevir);
   $('bTam').onclick = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen?.(); else (e.requestFullscreen || e.webkitRequestFullscreen)?.call(e)?.catch?.(() => { }); }; if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('bTam').hidden = true;
   // ---------- dunya ile temas ----------
   const ISI = [[1.5, .85, 1.25], [1.5, 1.2, .62], [1.05, .9, 1.6], [1.4, 1.25, 1.35]]; const temas = dt => {
@@ -112,11 +117,11 @@ async function ana() {
     if (uc) { ipT += dt; const y = u.mod === 'yer', goster = y ? say.kalk < 4 && (say.kalk ? ipT > 1.5 : ipT > 2.6) && ipT < 40 : say.kalk < 4 && ipT > .6 && ipT < 16; if (y !== ipY) { ipY = y; $('ipYer').hidden = !y; $('ipHava').hidden = y; $('bDal').textContent = y ? 'Koş' : 'Dal'; $('bKanat').textContent = y ? 'Uç' : 'Yüksel'; } $('ipucu').classList.toggle('gor', goster); }
   };
   const ciz = () => {
-    k.updateMatrixWorld(); k.matrixWorldInverse.copy(k.matrixWorld).invert(); U.uCam.value.copy(k.position); U.uOy.value.set(u.pos.x, u.pos.y, u.pos.z, 2.0 + kis(u.hiz / 40) * 1.2); dunya.guncelle(k, 0); k.getWorldDirection(f); const on = gec < .4 ? 8 : 48; v.copy(k.position).addScaledVector(f, on); v.y = Math.min(v.y, Math.max(yer(v.x, v.z), 0) + 25); if (u.alt > 40) v.lerp(u.pos, .7); golgeCiz(r, sahne, v);
+    k.updateMatrixWorld(); k.matrixWorldInverse.copy(k.matrixWorld).invert(); U.uCam.value.copy(k.position); U.uOy.value.set(u.pos.x, u.pos.y, u.pos.z, 2.0 + kis(u.hiz / 40) * 1.2); dunya.guncelle(k, 0); mob?.once(k); k.getWorldDirection(f); const on = gec < .4 ? 8 : 48; v.copy(k.position).addScaledVector(f, on); v.y = Math.min(v.y, Math.max(yer(v.x, v.z), 0) + 25); if (u.alt > 40) v.lerp(u.pos, .7); golgeCiz(r, sahne, v, mob);
     const gd = f.dot(GUN); g3.copy(GUN).multiplyScalar(1000).add(k.position).project(k); const S = son.son.uniforms; S.hiz.value = yum(24, 60, u.hiz) * gec; S.beyaz.value = beyaz; son.ciz(sahne, k, g3.set(g3.x * .5 + .5, g3.y * .5 + .5, Math.max(0, gd)));
   };
   let elle = false; const kare = t => {
-    if (elle) return; requestAnimationFrame(kare); if (test) window.SAY = (window.SAY || 0) + 1; ekran.olc(t); if (document.hidden) { son0 = t; return; } if (hal === 'dur' || document.body.dataset.hal === 'ayar' && hal !== 'kapak') { son0 = t; return; }
+    if (elle) return; requestAnimationFrame(kare); if (test) window.SAY = (window.SAY || 0) + 1; ekran.olc(t); if (document.hidden || dikey.matches) { son0 = t; return; } if (hal === 'dur' || document.body.dataset.hal === 'ayar' && hal !== 'kapak') { son0 = t; return; }
     const per = FPS[kayit.fps]; if (per > ekran.ms * 1.1) { if (t < sira - ekran.ms * .5) return; sira = t - sira > per ? t + per : sira + per; }
     const ms = t - son0; son0 = t; const dt = kis(ms / 1000, .001, .05); adim(dt); ciz(); pusla(dt); if (kayit.kal === 'oto') otoAyar(ms);
     if (kayit.sayac) { sayN++; if (t - sayT > 500) { $('fps').textContent = t - sayT < 2000 ? Math.round(sayN * 1000 / (t - sayT)) + ' FPS' : ''; sayN = 0; sayT = t; } }

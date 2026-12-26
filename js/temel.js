@@ -73,11 +73,11 @@ golgeRT.depthTexture.compareFunction = THREE.LessEqualCompare; golgeRT.depthText
 const dokumcu = [];
 export function golgeVer(mesh, mat) { mesh.layers.enable(1); mesh.userData.gm = mat; mesh.userData.rm = mesh.material; dokumcu.push(mesh); }
 const gM = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
-export function golgeCiz(r, sahne, m) {
+export function golgeCiz(r, sahne, m, mob) {
   const k = 140 / 2048, R = golgeKam; R.up.set(0, 1, 0); R.position.copy(m).addScaledVector(GUN, 200); R.lookAt(m); R.updateMatrixWorld();
   v1.setFromMatrixColumn(R.matrixWorld, 0); v2.setFromMatrixColumn(R.matrixWorld, 1); const a = m.dot(v1), b = m.dot(v2); R.position.addScaledVector(v1, Math.round(a / k) * k - a).addScaledVector(v2, Math.round(b / k) * k - b); R.updateMatrixWorld();
   U.uGM.value.multiplyMatrices(R.projectionMatrix, gM.copy(R.matrixWorld).invert());
-  for (const d of dokumcu) d.material = d.userData.gm; const bg = sahne.background; r.setRenderTarget(golgeRT); r.clear(); r.render(sahne, R); r.setRenderTarget(null); for (const d of dokumcu) d.material = d.userData.rm; sahne.background = bg;
+  for (const d of dokumcu) { const u = d.userData; d.material = u.gm; if (u.gg) { u.rg = d.geometry; d.geometry = u.gg; } } const bg = sahne.background; r.setRenderTarget(golgeRT); r.clear(); r.render(sahne, R); mob?.at(mob.gl.COLOR_ATTACHMENT0); r.setRenderTarget(null); for (const d of dokumcu) { const u = d.userData; d.material = u.rm; if (u.gg) d.geometry = u.rg; } sahne.background = bg;
 }
 // ---------- son islem ----------
 const tam = new THREE.Mesh(new THREE.BufferGeometry(), null); tam.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); tam.frustumCulled = false; const tamS = new THREE.Scene(), tamK = new THREE.Camera(); tamS.add(tam);
@@ -95,9 +95,9 @@ export class Son {
       { t: { value: null }, b: { value: null }, hz: { value: null }, g: { value: new THREE.Vector3() }, en: { value: new THREE.Vector2() }, hiz: { value: 0 }, beyaz: { value: 0 }, T: { value: 0 }, solma: { value: 0 } });
   }
   boy(w, h) { this.ana.setSize(w, h); this.hz.setSize(Math.max(w >> 2, 2), Math.max(h >> 2, 2)); let a = w, b = h; for (let i = 0; i < 5; i++) { a = Math.max(a >> 1, 2); b = Math.max(b >> 1, 2); this.k[i].setSize(a, b); if (i < 4) this.b[i].setSize(a, b); } }
-  gec(m, h) { tam.material = m; this.r.setRenderTarget(h); this.r.render(tamS, tamK); }
+  gec(m, h) { tam.material = m; this.r.setRenderTarget(h); if (h) this.mob?.at(this.mob.gl.COLOR_ATTACHMENT0); this.r.render(tamS, tamK); }
   ciz(sahne, kam, gun) {
-    const r = this.r; r.setRenderTarget(this.ana); r.clear(); r.render(sahne, kam);
+    const r = this.r; r.setRenderTarget(this.ana); r.clear(); r.render(sahne, kam); if (!this.ana.samples) this.mob?.at(this.mob.gl.DEPTH_ATTACHMENT);
     let t = this.ana; const I = this.in.uniforms; for (let i = 0; i < 5; i++) { I.t.value = t.texture; I.p.value.set(1 / t.width, 1 / t.height); I.e.value = i ? 0 : .82; this.gec(this.in, this.k[i]); t = this.k[i]; }
     const C = this.cik.uniforms; for (let i = 3; i >= 0; i--) { C.t.value = t.texture; C.p.value.set(1 / t.width, 1 / t.height); C.a.value = this.k[i].texture; this.gec(this.cik, this.b[i]); t = this.b[i]; }
     if (gun.z > 0) { const Q = this.huz.uniforms; Q.b.value = t.texture; Q.g.value.copy(gun); this.gec(this.huz, this.hz); }

@@ -101,8 +101,15 @@ kbd{transition:transform .12s,background .12s,box-shadow .12s}kbd.bas{background
 #ayar .ana{background:var(--mor);color:var(--krem);text-align:center;box-shadow:none}
 #ayar :focus-visible{outline-color:var(--mor)}
 @media (max-width:700px),(max-aspect-ratio:85/100){#kapak{justify-content:flex-end;padding-bottom:max(30px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#223f7cc4,#223f7c5c 40%,#223f7c00 62%)}h1{font-size:clamp(56px,19vw,96px);max-width:none}.film{grid-template-columns:repeat(2,minmax(0,220px))}.film video{max-height:21vh;aspect-ratio:auto;height:21vh}.film figcaption{margin:8px 0 4px}#tanit{gap:14px}#cicekler{left:16px;transform:none;gap:1px}#cicekler i{width:19px;height:19px}}
-@media (max-height:520px){#tanit h2{display:none}#tanit{gap:10px;padding-block:8px}.film video{max-height:40vh}.film figcaption{margin:6px 0 2px}.film figure{padding-bottom:6px}#kapak{gap:10px;padding-bottom:0}h1{font-size:64px;max-width:none}.tuslar{display:none!important}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+@media (max-height:520px){#tanit h2{display:none}#tanit{gap:10px;padding-block:8px}.film{grid-template-columns:repeat(4,minmax(0,220px))}.film video{height:auto;aspect-ratio:8/9;max-height:36vh}.film figcaption{margin:6px 0 2px;font-size:22px}.film figure{padding-bottom:6px}.tk{height:68px}#kapak{gap:10px;padding-bottom:0}h1{font-size:64px;max-width:none}.tuslar{display:none!important}}
+@media (max-height:520px){#dur,#ayar{padding:10px max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}.kart{gap:10px}.kart h2{font-size:42px;margin-bottom:2px}
+#ayar .kart{width:min(720px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;grid-template-columns:1fr 1fr;align-items:center;gap:8px 32px;padding:16px 24px 18px;border-radius:26px 26px 26px 10px}#ayar h2{font-size:38px}#ayar label{min-height:46px;gap:12px}#ayar label:has([type=checkbox]){grid-template-columns:1fr auto}#ayarKapa{grid-area:1/2;justify-self:end;padding:.6em 1.5em}}
+#cevir{display:none;position:fixed;inset:0;z-index:9;place-content:center;justify-items:center;gap:44px;padding:24px;text-align:center;background:linear-gradient(#8fbdf0,#cfe3f8 55%,#d9ecc6)}
+#cevir p{font:italic 500 clamp(36px,10.5vw,60px)/1.05 var(--serif);color:var(--murekkep)}
+#cevir div{width:104px;height:186px;border-radius:24px;border:6px solid var(--mor);background:var(--krem);display:grid;place-items:center;color:#ee86b7;animation:cevir 2.8s cubic-bezier(.6,0,.2,1) infinite}#cevir svg{width:58px;height:58px}
+@keyframes cevir{0%,22%{transform:none}58%,88%{transform:rotate(-90deg)}100%{transform:none}}
+@media (pointer:coarse) and (orientation:portrait){#cevir{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}#cevir div{animation:none;transform:rotate(-90deg)}}
 </style>
 </head>
 <body data-hal="yukle">
@@ -141,6 +148,7 @@ kbd{transition:transform .12s,background .12s,box-shadow .12s}kbd.bas{background
   <label>Bakışta yukarı aşağı ters<input id="sTers" type="checkbox"></label>
   <button id="ayarKapa" class="ana">Tamam</button></div></section>
 <section id="yukle" class="ekran"><p>Çiçekler açıyor</p><div class="ray"><div id="bar"></div></div><div id="hata" role="alert"></div></section>
+<section id="cevir"><div><svg aria-hidden="true"><use href="#cicek"/></svg></div><p>Ekranı yan çevir</p></section>
 <script type="module" src="js/oyun.js" onerror="document.getElementById('yukle').classList.add('hatali');document.getElementById('hata').textContent='Oyun dosyaları yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
 </body>
 </html>
